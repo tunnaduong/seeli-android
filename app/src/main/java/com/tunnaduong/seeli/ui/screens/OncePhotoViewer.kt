@@ -88,6 +88,7 @@ fun OncePhotoViewer(post: FriendPost, onClose: () -> Unit) {
         securePolicy = SecureFlagPolicy.SecureOn)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             ZoomableImage(image.asImageBitmap())
+            AppStore.onceLive[post.id]?.let { com.tunnaduong.seeli.ui.LiveHoldButton(it.toURI().toString()) }
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

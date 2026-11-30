@@ -289,6 +289,7 @@ private fun FriendPostCard(post: FriendPost, isNew: Boolean, onOpen: () -> Unit,
         Box(Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(6.dp))) {
             OncePhotoTile(post, onOpen)
             if (isNew) Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) { Chip("NEW") }
+            if (post.hasLive == true) Box(Modifier.align(Alignment.TopStart).padding(10.dp)) { com.tunnaduong.seeli.ui.LiveBadge() }
         }
         InfoBox(post, onProfile, Modifier.padding(top = 12.dp))
         HairLine(Modifier.padding(vertical = 16.dp))
@@ -338,6 +339,7 @@ private fun InfoBox(post: FriendPost, onProfile: () -> Unit, modifier: Modifier)
                 Text(post.author.name, style = ts(14, FontWeight.SemiBold, Seeli.Ink))
             }
             Text("@${post.author.handle}", style = ts(10, color = Seeli.Muted))
+            post.shareAudience?.let { com.tunnaduong.seeli.ui.ShareTag(it) }
         }
         Column(Modifier.then(if (ja) Modifier else Modifier.widthIn(max = 170.dp)),
             horizontalAlignment = if (ja) Alignment.CenterHorizontally else Alignment.Start, verticalArrangement = Arrangement.spacedBy(8.dp)) {

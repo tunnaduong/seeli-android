@@ -141,6 +141,11 @@ data class Moment(
     /** Comments meant for the circle that wait for my approval. */
     val pendingCount: Int? = null,
     val lastCommentAt: Date? = null,
+    /** A private note to my future self, shown when the photo comes back. */
+    val futureNote: String? = null,
+    /** Live Photo (taken on iPhone): the short video next to the still. */
+    val hasLive: Boolean? = null,
+    val liveUrl: String? = null,
 ) {
     val isRevealed get() = reunitedAt != null
     val sharedWith get() = share?.audience ?: audience
@@ -155,8 +160,11 @@ data class Friend(
     val memo: String = "",
     val connectedAt: Date,
     val close: Boolean? = false,
+    /** No push when this friend shares a new moment. */
+    val muted: Boolean? = false,
 ) {
     val isClose get() = close == true
+    val isMuted get() = muted == true
     val initial get() = initialOf(name)
 }
 
@@ -182,6 +190,9 @@ data class FriendPost(
     val repliesToMe: Int? = null,
     /** Last time something concerning me happened here. */
     val lastActivityAt: Date? = null,
+    /** Who the author shared it with (circle, closeFriends or selected). */
+    val shareAudience: Audience? = null,
+    val hasLive: Boolean? = null,
 ) {
     val hasMyActivity get() = (myCommentCount ?: 0) > 0 || (repliesToMe ?: 0) > 0 || myComment != null
 }
@@ -209,6 +220,8 @@ data class Draft(
     var placeName: String? = null,
     var audience: Audience = Audience.ONLY_ME,
     var recipients: List<String> = emptyList(),
+    /** Shown only to me, when this photo comes back. */
+    var futureNote: String = "",
 )
 
 /** A photo waiting to be uploaded (kept on disk until the server has it). */
@@ -221,6 +234,7 @@ data class PendingUpload(
     val createdAt: Date,
     val demo: Boolean,
     val recipients: List<String>? = null,
+    val futureNote: String? = null,
 )
 
 sealed interface Route {

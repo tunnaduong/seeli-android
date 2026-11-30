@@ -95,6 +95,11 @@ fun CommentThreadSheet(momentID: String, ownerID: String, ownerName: String, not
         loading = false
     }
     LaunchedEffect(momentID) { load() }
+    // New comments from a push (or a notification tap) show up without reopening the thread.
+    LaunchedEffect(AppStore.commentsVersion) {
+        val id = AppStore.commentsChangedId
+        if (AppStore.commentsVersion > 0 && (id == null || id == momentID)) load()
+    }
 
     val isOwner = thread?.isOwner ?: false
     val comments = thread?.comments ?: emptyList()

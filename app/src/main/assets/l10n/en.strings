@@ -375,3 +375,32 @@
 "settings.appearance.dynamic" = "Material You colors";
 "settings.appearance.dynamic.hint" = "Match accent colors to your wallpaper.";
 "error.google_unavailable" = "Couldn't sign in with Google on this device. Please check that a Google account is added, try again later, or sign in with email.";
+
+/* 2026-11-30: share tags, Live Photo, future note, posting limit, mute */
+"share.tag.circle" = "Shared with the whole circle";
+"share.tag.close" = "Close friends only";
+"share.tag.selected" = "Only chosen people";
+"share.mine.onlyMe" = "Only me";
+"share.mine.circle" = "My circle";
+"share.mine.close" = "Close friends";
+"share.mine.selected" = "Chosen people";
+"live.hint" = "Press and hold to play the Live Photo";
+"live.hold" = "Hold for LIVE";
+"live.on" = "Turn on Live Photo";
+"live.off" = "Turn off Live Photo";
+"future.title" = "To my future self";
+"future.hint" = "A thought for yourself, for when this photo comes back. Only you can read it.";
+"future.placeholder" = "Dear future me…";
+"future.onlyYou" = "Only you can see this note.";
+"reunion.edit" = "Edit";
+"reunion.myNote" = "My note at the reunion";
+"limit.left.shared" = "%d/%d shares left today";
+"limit.left.private" = "%d/%d private posts left today";
+"limit.title" = "That's all for today";
+"limit.body.shared" = "SEELI is trying a limit of %d shared moments a day. You can post again tomorrow. To post without a limit, you can support SEELI on Ko-fi.";
+"limit.body.private" = "SEELI is trying a limit of %d private moments a day. You can post again tomorrow. To post without a limit, you can support SEELI on Ko-fi.";
+"limit.donate" = "Support on Ko-fi";
+"mute.toggle" = "Mute their moments";
+"mute.toggle.hint" = "No notification when this person shares a new moment. You still see it in Let's connect.";
+"error.daily_limit" = "You've used today's posts. This photo will be posted tomorrow.";
+"error.live_too_large" = "The Live Photo video is too large.";

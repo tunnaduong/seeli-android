@@ -375,3 +375,32 @@
 "settings.appearance.dynamic" = "Material You 配色";
 "settings.appearance.dynamic.hint" = "根据你的壁纸自动匹配强调色。";
 "error.google_unavailable" = "无法在此设备上使用 Google 登录。请检查是否已添加 Google 账号、稍后再试，或使用邮箱登录。";
+
+/* 2026-11-30: share tags, Live Photo, future note, posting limit, mute */
+"share.tag.circle" = "分享给整个圈子";
+"share.tag.close" = "仅密友";
+"share.tag.selected" = "仅选定的人";
+"share.mine.onlyMe" = "仅自己";
+"share.mine.circle" = "我的圈子";
+"share.mine.close" = "密友";
+"share.mine.selected" = "选定的人";
+"live.hint" = "长按播放实况照片";
+"live.hold" = "长按查看 LIVE";
+"live.on" = "开启实况照片";
+"live.off" = "关闭实况照片";
+"future.title" = "写给未来的自己";
+"future.hint" = "写给这张照片回来时的自己。只有你能看到。";
+"future.placeholder" = "未来的我……";
+"future.onlyYou" = "只有你能看到这条留言。";
+"reunion.edit" = "编辑";
+"reunion.myNote" = "重逢时的笔记";
+"limit.left.shared" = "今天还可分享 %d/%d 次";
+"limit.left.private" = "今天还可私密记录 %d/%d 次";
+"limit.title" = "今天的次数用完了";
+"limit.body.shared" = "SEELI 正在尝试每天最多分享 %d 个瞬间。明天再继续吧。想不限次数发布，可以在 Ko-fi 支持 SEELI。";
+"limit.body.private" = "SEELI 正在尝试每天最多私密记录 %d 个瞬间。明天再继续吧。想不限次数发布，可以在 Ko-fi 支持 SEELI。";
+"limit.donate" = "在 Ko-fi 支持";
+"mute.toggle" = "关闭此人的瞬间通知";
+"mute.toggle.hint" = "此人分享新瞬间时不再通知你。在 Let's connect 中仍可看到。";
+"error.daily_limit" = "今天的发布次数已用完。照片将在明天发布。";
+"error.live_too_large" = "实况照片的视频太大。";

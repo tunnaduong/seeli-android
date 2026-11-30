@@ -253,6 +253,10 @@ fun FriendProfileScreen(friendID: String) {
                 scope.launch { AppStore.setClose(friendID, on) }
             }
             Text(t("close.toggle.hint"), style = ts(11, color = Seeli.Muted), modifier = Modifier.padding(start = 4.dp))
+            ToggleRow(t("mute.toggle"), friend.isMuted, Modifier.fillMaxWidth().seeliCard().padding(horizontal = 18.dp, vertical = 12.dp)) { on ->
+                scope.launch { AppStore.setMuted(friendID, on) }
+            }
+            Text(t("mute.toggle.hint"), style = ts(11, color = Seeli.Muted), modifier = Modifier.padding(start = 4.dp))
             Column(Modifier.fillMaxWidth().heightIn(min = 110.dp).seeliCard().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(t("friend.bio"), style = ts(14, FontWeight.SemiBold, Seeli.Ink))
                 Text(friend.bio.ifEmpty { t("friend.bio.empty") }, style = ts(14, color = if (friend.bio.isEmpty()) Seeli.Muted else Seeli.Ink))

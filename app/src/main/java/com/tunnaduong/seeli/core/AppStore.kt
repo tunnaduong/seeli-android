@@ -42,6 +42,23 @@ object AppStore {
     var friendPosts by mutableStateOf(listOf<FriendPost>())
     /** Friends' photos opened in this visit to Let's connect. Memory only, never saved. */
     val onceImages = mutableStateMapOf<String, Bitmap>()
+    /** Live Photo videos of friends' once-only photos (temporary files, removed with the photos). */
+    val onceLive = mutableStateMapOf<String, File>()
+    private val pendingLiveUrl = mutableMapOf<String, String>()
+
+    /** Bumped when new comments arrive for [commentsChangedId] (null = any): open threads reload. */
+    var commentsVersion by mutableStateOf(0L)
+        private set
+    var commentsChangedId: String? = null
+        private set
+
+    fun commentsChanged(momentID: String?) {
+        commentsChangedId = momentID
+        commentsVersion += 1
+    }
+
+    /** A refresh asked for while one was running: run once more right after. */
+    private var refreshQueued = false
     var blocked by mutableStateOf(listOf<PublicUser>())
     var outbox by mutableStateOf(listOf<PendingUpload>())
     /** Comments on my photos, answers to my comments, friend requests (last 30 days). */
@@ -267,7 +284,8 @@ object AppStore {
 
     /** Pull everything from the server and flush the outbox. */
     suspend fun refresh() {
-        if (!isLoggedIn || isSyncing) return
+        if (!isLoggedIn) return
+        if (isSyncing) { refreshQueued = true; return }
         isSyncing = true
         try {
             flushOutbox()
@@ -303,6 +321,10 @@ object AppStore {
             enableFriendPush()
         } finally {
             isSyncing = false
+            if (refreshQueued) {
+                refreshQueued = false
+                scope.launch { refresh() }
+            }
         }
     }
 
@@ -379,6 +401,7 @@ object AppStore {
             createdAt = draft.capturedAt,
             demo = demoMode && serverAllowsDemo,
             recipients = if (draft.audience == Audience.SELECTED) draft.recipients else null,
+            futureNote = draft.futureNote.trim().ifEmpty { null },
         )
         runCatching { File(outboxDir, "${p.id}.jpg").writeBytes(PhotoPrep.jpeg(data)) }
         outbox = outbox + p
@@ -400,6 +423,8 @@ object AppStore {
                 val moment = try {
                     api.uploadMoment(p, file.readBytes())
                 } catch (e: ApiError) {
+                    // Over today's limit: keep it, it goes up tomorrow.
+                    if (e.code == "daily_limit") { lastError = e.description; break }
                     // The chosen people are no longer friends: keep it private instead of retrying forever.
                     if (e.code == "recipients_required") {
                         outbox = outbox.map { if (it.id == p.id) it.copy(audience = Audience.ONLY_ME, recipients = null) else it }
@@ -512,6 +537,18 @@ object AppStore {
         return ok
     }
 
+    /**
+     * From a notification: open right away when the post is known, otherwise fetch first
+     * (a brand-new post or comment is not in the local lists yet). Open threads reload too.
+     */
+    suspend fun openCommentsFresh(momentID: String?) {
+        val known = momentID == null || moments.any { it.id == momentID } || friendPosts.any { it.id == momentID }
+        if (known) openComments(momentID)
+        pullRefresh()
+        if (!known) openComments(momentID)
+        commentsChanged(momentID)
+    }
+
     /** Opens a moment's comments: my own photo in Memories, a friend's in Let's connect. */
     fun openComments(momentID: String?) {
         if (momentID == null) { setPath(Route.Connect); return }
@@ -554,10 +591,7 @@ object AppStore {
                     else setPath(Route.Profile, Route.Friends)
                 }
             }
-            "comments" -> {
-                openComments(uri.lastPathSegment)
-                scope.launch { refresh() }
-            }
+            "comments" -> scope.launch { openCommentsFresh(uri.lastPathSegment) }
             "requests" -> {
                 setPath(Route.Connect, Route.Requests)
                 scope.launch { refresh() }
@@ -639,6 +673,44 @@ object AppStore {
         }
     }
 
+    suspend fun setMuted(id: String, muted: Boolean) {
+        if (friends.none { it.id == id }) return
+        friends = friends.map { if (it.id == id) it.copy(muted = muted) else it }
+        save()
+        attempt { api.request<Friend>("PATCH", "friends/$id", mapOf("muted" to muted)) }?.let { f ->
+            friends = friends.map { if (it.id == id) f else it }
+            save()
+        }
+    }
+
+    // ---- Posting limit (experiment)
+
+    @Serializable
+    data class LimitGroup(val limit: Int, val used: Int)
+
+    @Serializable
+    data class DailyLimits(
+        val enabled: Boolean,
+        val donateUrl: String,
+        val shared: LimitGroup,
+        @kotlinx.serialization.SerialName("private") val private_: LimitGroup,
+    ) {
+        fun group(a: Audience) = if (a == Audience.ONLY_ME) private_ else shared
+        fun isFull(a: Audience) = enabled && group(a).let { it.used >= it.limit }
+    }
+
+    /** Today's limits; null when offline or on an older server (then the server decides at upload). */
+    suspend fun dailyLimits(): DailyLimits? {
+        val l = runCatching { api.request<DailyLimits>("GET", "limits") }.getOrNull() ?: return null
+        // Photos still waiting in the outbox count too.
+        val today = java.time.LocalDate.now()
+        val waiting = outbox.filter { it.createdAt.atZone(java.time.ZoneId.systemDefault()).toLocalDate() == today }
+        return l.copy(
+            shared = l.shared.copy(used = l.shared.used + waiting.count { it.audience != Audience.ONLY_ME }),
+            private_ = l.private_.copy(used = l.private_.used + waiting.count { it.audience == Audience.ONLY_ME }),
+        )
+    }
+
     suspend fun updateMemo(id: String, memo: String) {
         if (friends.none { it.id == id }) return
         friends = friends.map { if (it.id == id) it.copy(memo = memo) else it }
@@ -671,13 +743,14 @@ object AppStore {
         attempt { api.send("POST", "reports", mapOf("userId" to id, "reason" to "user_report")) } != null
 
     @Serializable
-    private data class ViewResponse(val photoUrl: String, val viewedAt: Date)
+    private data class ViewResponse(val photoUrl: String, val liveUrl: String? = null, val viewedAt: Date)
 
     /** Opens a friend's photo. The server records the view, so it works only once. */
     private suspend fun openOncePhoto(postID: String): String? = try {
         val r = api.request<ViewResponse>("POST", "moments/$postID/view")
         lastError = null
         markViewed(postID, r.viewedAt)
+        r.liveUrl?.let { pendingLiveUrl[postID] = it }
         r.photoUrl
     } catch (e: ApiError) {
         if (e.code == "already_viewed") markViewed(postID, Instant.now())
@@ -691,12 +764,29 @@ object AppStore {
         repeat(3) { attempt ->
             val bytes = api.fetchBytes(url, api.ephemeral)
             val bmp = bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
-            if (bmp != null) { onceImages[postID] = bmp; return }
+            if (bmp != null) {
+                onceImages[postID] = bmp
+                loadOnceLive(postID)
+                return
+            }
             if (attempt < 2) delay(1000)
         }
     }
 
-    fun forgetOncePhotos() = onceImages.clear()
+    /** The Live Photo video of a once-only photo: a temporary file only while it is on screen. */
+    private suspend fun loadOnceLive(postID: String) {
+        val url = pendingLiveUrl.remove(postID) ?: return
+        val bytes = api.fetchBytes(url, api.ephemeral) ?: return
+        val file = File(ctx.cacheDir, "once-${UUID.randomUUID()}.mov")
+        if (runCatching { file.writeBytes(bytes) }.isSuccess) onceLive[postID] = file
+    }
+
+    fun forgetOncePhotos() {
+        onceImages.clear()
+        onceLive.values.forEach { it.delete() }
+        onceLive.clear()
+        pendingLiveUrl.clear()
+    }
 
     private fun markViewed(postID: String, at: Instant) {
         if (friendPosts.none { it.id == postID && it.viewedAt == null }) return

@@ -35,6 +35,16 @@ class SeeliMessagingService : FirebaseMessagingService() {
             else -> "seeli://home" to body
         }
         NotificationService.post(applicationContext, NotificationService.CH_FRIENDS, id.hashCode(), title, body, link)
+        // App open: show the new comments in any open thread right away.
+        if (d["type"] == "comment" || d["type"] == "comment_reply") {
+            val momentId = d["momentId"]
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                if (AppStore.isLoggedIn) {
+                    AppStore.commentsChanged(momentId)
+                    scope.launch(Dispatchers.Main) { AppStore.refresh() }
+                }
+            }
+        }
     }
 }
 

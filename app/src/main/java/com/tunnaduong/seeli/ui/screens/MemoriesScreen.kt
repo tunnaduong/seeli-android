@@ -31,7 +31,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -202,6 +204,8 @@ private fun MemoryCard(moment: Moment, onOpen: () -> Unit, onComments: () -> Uni
                 Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(Modifier.width(70.dp).heightIn(min = 210.dp)) {
                         Text("その日のことば", style = ts(9, color = Seeli.Muted))
+                        Spacer(Modifier.height(8.dp))
+                        com.tunnaduong.seeli.ui.ShareTag(moment.sharedWith, mine = true)
                         Spacer(Modifier.weight(1f))
                         moment.placeName?.let { place ->
                             Column(Modifier.padding(start = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -226,10 +230,19 @@ private fun MemoryCard(moment: Moment, onOpen: () -> Unit, onComments: () -> Uni
                             Text(" $place", style = ts(11, color = Seeli.Muted))
                         }
                         Spacer(Modifier.weight(1f))
-                        Icon(audienceIcon(moment.sharedWith), moment.sharedWith.badge, tint = Seeli.Muted, modifier = Modifier.size(13.dp))
+                        com.tunnaduong.seeli.ui.ShareTag(moment.sharedWith, mine = true)
                         Text(" " + DateText.stamp(moment.createdAt), style = ts(11, color = Seeli.Muted))
                     }
                 }
+            }
+        }
+        // What I wrote when it came back, readable from the list.
+        val r = moment.reflection
+        if (moment.isRevealed && !r.isNullOrEmpty()) {
+            Column(Modifier.fillMaxWidth().tap(onClick = onOpen).padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(t("reunion.myNote"), style = ts(10, FontWeight.Medium, Seeli.Green))
+                Text(r, style = ts(13, color = Seeli.Ink), maxLines = 3)
             }
         }
         HairLine(Modifier.padding(horizontal = 12.dp))
@@ -266,8 +279,12 @@ fun ReunionScreen(momentID: String) {
     var reflection by remember { mutableStateOf(moment?.reflection ?: "") }
     var saved by remember { mutableStateOf(moment?.reflection != null) }
     var image by remember { mutableStateOf<ImageBitmap?>(null) }
+    var liveUrl by remember { mutableStateOf<String?>(null) }
+    var playingLive by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var slow by remember { mutableStateOf(false) }
+    /** A saved reflection is shown as text; tap Edit to change it. */
+    var editingReflection by remember { mutableStateOf(false) }
 
     LaunchedEffect(momentID) {
         val m = moment ?: return@LaunchedEffect
@@ -277,6 +294,7 @@ fun ReunionScreen(momentID: String) {
         fresh.photoUrl?.let { url ->
             ApiClient.fetchBytes(url)?.let { b -> BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap() }?.let { image = it }
         }
+        liveUrl = fresh.liveUrl
         loading = false
         slow = first
         revealed = true
@@ -301,9 +319,22 @@ fun ReunionScreen(momentID: String) {
                 val img = image
                 when {
                     img != null -> Image(img, null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().scale(scale).alpha(alpha).blur(blur.dp))
+                        modifier = Modifier.fillMaxSize().scale(scale).alpha(alpha).blur(blur.dp)
+                            .pointerInput(liveUrl, revealed) {
+                                // Press and hold to play the Live Photo.
+                                if (liveUrl != null && revealed) detectTapGestures(onPress = {
+                                    playingLive = true
+                                    tryAwaitRelease()
+                                    playingLive = false
+                                })
+                            })
                     loading -> CircularProgressIndicator(color = Seeli.Green)
                     else -> EyeLogo(30.dp, closed = true, color = Seeli.Muted)
+                }
+                val live = liveUrl
+                if (live != null && revealed) {
+                    if (playingLive) com.tunnaduong.seeli.ui.LiveVideo(live, Modifier.fillMaxSize())
+                    else com.tunnaduong.seeli.ui.LiveBadge(Modifier.align(Alignment.TopStart).padding(10.dp))
                 }
             }
 
@@ -324,16 +355,38 @@ fun ReunionScreen(momentID: String) {
                 }
             }
 
+            moment.futureNote?.takeIf { it.isNotEmpty() }?.let { future ->
+                Column(Modifier.padding(top = 14.dp).alpha(detailsAlpha).fillMaxWidth().seeliCard(radius = 18.dp).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(t("future.title"), style = ts(11, FontWeight.Medium, Seeli.Green))
+                    Text(future, style = ts(15, color = Seeli.Ink))
+                    Text(t("future.onlyYou"), style = ts(11, color = Seeli.Muted))
+                }
+            }
+
             Column(Modifier.padding(top = 28.dp).alpha(detailsAlpha), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(t("reunion.now"), style = ts(18, FontWeight.SemiBold, Seeli.Ink))
-                Text(t("reunion.now.hint"), style = ts(12, color = Seeli.Muted))
-                Box(Modifier.fillMaxWidth().seeliCard(radius = 14.dp).padding(14.dp)) {
-                    SeeliTextField(reflection, { reflection = it; saved = false }, t("reunion.placeholder"), Modifier.fillMaxWidth(),
-                        singleLine = false, minLines = 3)
+                if (saved && !editingReflection) {
+                    // Read back what I wrote when the photo came back.
+                    Column(Modifier.fillMaxWidth().seeliCard(radius = 14.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(reflection, style = ts(15, color = Seeli.Ink))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            moment.reunitedAt?.let { Text(DateText.stamp(it), style = ts(11, color = Seeli.Muted)) }
+                            Spacer(Modifier.weight(1f))
+                            Text(t("reunion.edit"), style = ts(13, FontWeight.Medium, Seeli.Green),
+                                modifier = Modifier.tap { editingReflection = true })
+                        }
+                    }
+                } else {
+                    Text(t("reunion.now.hint"), style = ts(12, color = Seeli.Muted))
+                    Box(Modifier.fillMaxWidth().seeliCard(radius = 14.dp).padding(14.dp)) {
+                        SeeliTextField(reflection, { reflection = it; saved = false }, t("reunion.placeholder"), Modifier.fillMaxWidth(),
+                            singleLine = false, minLines = 3)
+                    }
+                    PrimaryButton(t("reunion.save"), enabled = reflection.isNotEmpty(), onClick = {
+                        scope.launch { if (AppStore.saveReflection(momentID, reflection)) { saved = true; editingReflection = false } }
+                    })
                 }
-                PrimaryButton(if (saved) t("reunion.saved") else t("reunion.save"), enabled = reflection.isNotEmpty(), onClick = {
-                    scope.launch { if (AppStore.saveReflection(momentID, reflection)) saved = true }
-                })
             }
         }
     }

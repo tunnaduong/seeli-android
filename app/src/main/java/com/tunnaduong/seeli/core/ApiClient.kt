@@ -138,6 +138,7 @@ object ApiClient {
             }
             .addFormDataPart("createdAt", InstantSerializer.run { p.createdAt.toString() })
             .addFormDataPart("demo", if (p.demo) "true" else "false")
+            .apply { p.futureNote?.takeIf { it.isNotEmpty() }?.let { addFormDataPart("futureNote", it) } }
             .addFormDataPart("photo", "photo.jpg", jpeg.toRequestBody("image/jpeg".toMediaType()))
             .build()
         val req = Request.Builder().url(base + "moments").post(body).build()

@@ -42,6 +42,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -103,6 +106,8 @@ fun PostScreen() {
     val scope = rememberCoroutineScope()
     val limit = 80
     var note by remember { mutableStateOf(AppStore.draft.note) }
+    var futureNote by remember { mutableStateOf(AppStore.draft.futureNote) }
+    var showMore by remember { mutableStateOf(AppStore.draft.futureNote.isNotEmpty()) }
     var recordPlace by remember { mutableStateOf(AppStore.draft.recordPlace) }
     var placeName by remember { mutableStateOf(AppStore.draft.placeName) }
     var locating by remember { mutableStateOf(false) }
@@ -147,6 +152,25 @@ fun PostScreen() {
                 Text("${note.length} / $limit", style = ts(11, color = Seeli.Muted), modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp))
             }
 
+            // "…" → a thought for my future self, read only by me when this photo comes back.
+            if (showMore) {
+                Column(Modifier.padding(top = 12.dp).fillMaxWidth().seeliCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(t("future.title"), style = ts(13, FontWeight.Medium, Seeli.Ink))
+                    Text(t("future.hint"), style = ts(11, color = Seeli.Muted))
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Seeli.BG).padding(12.dp)) {
+                        SeeliTextField(futureNote, { futureNote = it.take(500) }, t("future.placeholder"), Modifier.fillMaxWidth(),
+                            singleLine = false, minLines = 2, fontSize = 14)
+                    }
+                }
+            } else {
+                Row(Modifier.padding(top = 8.dp).fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Box(Modifier.size(width = 44.dp, height = 32.dp).clip(CircleShape).background(Seeli.Card).tap { showMore = true },
+                        contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.MoreHoriz, t("future.title"), tint = Seeli.Muted, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
+
             Row(Modifier.padding(top = 16.dp).fillMaxWidth().seeliCard().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(Icons.Outlined.Place, null, tint = Seeli.Green)
@@ -161,6 +185,7 @@ fun PostScreen() {
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton(onClick = {
                 AppStore.draft.note = note
+                AppStore.draft.futureNote = futureNote
                 AppStore.draft.recordPlace = recordPlace
                 AppStore.draft.placeName = placeName
                 AppStore.push(Route.AudienceRoute)
@@ -181,6 +206,10 @@ fun AudienceScreen() {
     var audience by remember { mutableStateOf(AppStore.draft.audience) }
     var recipients by remember { mutableStateOf(AppStore.draft.recipients.toSet()) }
     var managingClose by remember { mutableStateOf(false) }
+    var limits by remember { mutableStateOf<AppStore.DailyLimits?>(null) }
+    var limitReached by remember { mutableStateOf(false) }
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    LaunchedEffect(Unit) { limits = AppStore.dailyLimits() }
     val closeCount = AppStore.friends.count { it.isClose }
     val canSubmit = when (audience) {
         Audience.SELECTED -> recipients.isNotEmpty()
@@ -218,7 +247,13 @@ fun AudienceScreen() {
         }
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            limits?.takeIf { it.enabled }?.let { l ->
+                val g = l.group(audience)
+                Text(tf(if (audience == Audience.ONLY_ME) "limit.left.private" else "limit.left.shared", maxOf(0, g.limit - g.used), g.limit),
+                    style = ts(12, color = if (l.isFull(audience)) Color(0xFFA0522D) else Seeli.Muted))
+            }
             PrimaryButton(t("audience.submit"), enabled = canSubmit, onClick = {
+                if (limits?.isFull(audience) == true) { limitReached = true; return@PrimaryButton }
                 AppStore.draft.audience = audience
                 AppStore.draft.recipients = if (audience == Audience.SELECTED) recipients.toList() else emptyList()
                 AppStore.commitDraft()
@@ -232,6 +267,18 @@ fun AudienceScreen() {
     }
     if (managingClose) {
         ModalBottomSheet({ managingClose = false }, containerColor = Seeli.BG) { CloseFriendsSheet { managingClose = false } }
+    }
+    if (limitReached) {
+        val g = limits?.group(audience)
+        AlertDialog(
+            onDismissRequest = { limitReached = false },
+            title = { Text(t("limit.title")) },
+            text = { Text(tf(if (audience == Audience.ONLY_ME) "limit.body.private" else "limit.body.shared", g?.limit ?: 0)) },
+            confirmButton = {
+                TextButton({ limitReached = false; limits?.donateUrl?.let { uriHandler.openUri(it) } }) { Text(t("limit.donate")) }
+            },
+            dismissButton = { TextButton({ limitReached = false }) { Text(t("common.close")) } },
+        )
     }
 }
 

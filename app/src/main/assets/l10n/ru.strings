@@ -375,3 +375,32 @@
 "settings.appearance.dynamic" = "Цвета Material You";
 "settings.appearance.dynamic.hint" = "Подбирать акцентные цвета под ваши обои.";
 "error.google_unavailable" = "Не удалось войти через Google на этом устройстве. Проверьте, добавлен ли аккаунт Google, попробуйте позже или войдите по почте.";
+
+/* 2026-11-30: share tags, Live Photo, future note, posting limit, mute */
+"share.tag.circle" = "Для всего круга";
+"share.tag.close" = "Только близкие друзья";
+"share.tag.selected" = "Только выбранные";
+"share.mine.onlyMe" = "Только я";
+"share.mine.circle" = "Мой круг";
+"share.mine.close" = "Близкие друзья";
+"share.mine.selected" = "Выбранные";
+"live.hint" = "Нажмите и удерживайте, чтобы воспроизвести Live Photo";
+"live.hold" = "Удерживайте для LIVE";
+"live.on" = "Включить Live Photo";
+"live.off" = "Выключить Live Photo";
+"future.title" = "Себе в будущее";
+"future.hint" = "Мысль для себя — на тот день, когда фото вернётся. Прочитать её сможете только вы.";
+"future.placeholder" = "Дорогой я из будущего…";
+"future.onlyYou" = "Эту записку видите только вы.";
+"reunion.edit" = "Изменить";
+"reunion.myNote" = "Моя заметка при встрече";
+"limit.left.shared" = "Сегодня осталось %d/%d публикаций";
+"limit.left.private" = "Сегодня осталось %d/%d личных записей";
+"limit.title" = "На сегодня всё";
+"limit.body.shared" = "SEELI пробует ограничение: %d общих моментов в день. Продолжите завтра. Чтобы публиковать без ограничений, поддержите SEELI на Ko-fi.";
+"limit.body.private" = "SEELI пробует ограничение: %d личных моментов в день. Продолжите завтра. Чтобы публиковать без ограничений, поддержите SEELI на Ko-fi.";
+"limit.donate" = "Поддержать на Ko-fi";
+"mute.toggle" = "Без уведомлений о моментах";
+"mute.toggle.hint" = "Не уведомлять, когда этот человек делится новым моментом. В Let's connect вы всё равно его увидите.";
+"error.daily_limit" = "Лимит на сегодня исчерпан. Фото опубликуется завтра.";
+"error.live_too_large" = "Видео Live Photo слишком большое.";
