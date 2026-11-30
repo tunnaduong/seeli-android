@@ -59,6 +59,8 @@ import com.tunnaduong.seeli.ui.screens.SettingsScreen
 import com.tunnaduong.seeli.ui.screens.VerifiedScreen
 import com.tunnaduong.seeli.ui.screens.WhatsNew
 import com.tunnaduong.seeli.ui.screens.WhatsNewSheet
+import com.tunnaduong.seeli.ui.screens.SurveyDue
+import com.tunnaduong.seeli.ui.screens.SurveySheet
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
@@ -186,10 +188,21 @@ private fun MainFlow() {
     // "What's new" once per version, a moment after opening (not over a pending invite).
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var showWhatsNew by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var surveyDue by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<SurveyDue?>(null) }
     LaunchedEffect(Unit) {
         if (WhatsNew.isPending(ctx)) {
             kotlinx.coroutines.delay(600)
             if (AppStore.pendingInvite == null) showWhatsNew = true
+        } else {
+            // Experiment survey at day 3 / 14 / 30. Asked on a later launch if What's new is shown now.
+            val due = runCatching { ApiClient.request<SurveyDue>("GET", "survey/due") }.getOrNull()
+            if (due?.milestone != null && due.questions != null) surveyDue = due
+        }
+    }
+    surveyDue?.let { due ->
+        ModalBottomSheet({ surveyDue = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = Seeli.BG) {
+            SurveySheet(due.milestone ?: 0, due.questions.orEmpty()) { surveyDue = null }
         }
     }
     if (showWhatsNew) {
