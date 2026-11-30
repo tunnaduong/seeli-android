@@ -16,6 +16,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material.icons.outlined.MotionPhotosOn
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.StarOutline
@@ -39,7 +43,7 @@ import com.tunnaduong.seeli.ui.ts
 /** "What's new" — shown once after updating to a version with notable changes. */
 object WhatsNew {
     /** Bump when there is a new list to show. */
-    const val CURRENT = "1.3"
+    const val CURRENT = "1.4"
     private const val KEY = "seeli.whatsNewSeen"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("seeli.prefs", Context.MODE_PRIVATE)
@@ -47,13 +51,12 @@ object WhatsNew {
     fun markSeen(ctx: Context) = prefs(ctx).edit().putString(KEY, CURRENT).apply()
 
     val items: List<Pair<String, ImageVector>> = listOf(
-        "comments" to Icons.Outlined.Forum,
-        "audience" to Icons.Outlined.StarOutline,
-        "requests" to Icons.Outlined.PersonAddAlt,
-        "connect" to Icons.Outlined.People,
-        "once" to Icons.Outlined.Visibility,
-        "dark" to Icons.Outlined.DarkMode,
-        "gestures" to Icons.Outlined.Swipe,
+        "liveview" to Icons.Outlined.MotionPhotosOn,
+        "future" to Icons.Outlined.MailOutline,
+        "tags" to Icons.Outlined.People,
+        "mute" to Icons.Outlined.NotificationsOff,
+        "notify" to Icons.Outlined.Forum,
+        "limit" to Icons.Outlined.CalendarToday,
     )
 }
 

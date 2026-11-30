@@ -352,7 +352,7 @@
 "settings.terms" = "Terms of Use";
 "settings.privacyPolicy" = "Privacy Policy";
 "whatsnew.title" = "What's new?";
-"whatsnew.subtitle" = "SEELI 1.3 — shaped by your feedback.";
+"whatsnew.subtitle" = "SEELI 1.4 — shaped by your feedback.";
 "whatsnew.comments.title" = "Comments as conversations";
 "whatsnew.comments.body" = "Comment as many times as you like and reply to each other. Private to the owner by default; the owner approves comments for the circle.";
 "whatsnew.audience.title" = "Close friends & Pick people";
@@ -404,3 +404,17 @@
 "mute.toggle.hint" = "No notification when this person shares a new moment. You still see it in Let's connect.";
 "error.daily_limit" = "You've used today's posts. This photo will be posted tomorrow.";
 "error.live_too_large" = "The Live Photo video is too large.";
+
+/* What's new 1.4 */
+"whatsnew.future.title" = "To my future self";
+"whatsnew.future.body" = "Tap “…” under your note to write a thought for yourself. You'll read it when the photo comes back, and only you can see it.";
+"whatsnew.tags.title" = "See who it's shared with";
+"whatsnew.tags.body" = "Each moment shows whether it went to your circle, close friends or chosen people.";
+"whatsnew.mute.title" = "Mute a friend's moments";
+"whatsnew.mute.body" = "On a friend's page you can turn off notifications for their new moments.";
+"whatsnew.notify.title" = "Notifications open the right place";
+"whatsnew.notify.body" = "Tapping a comment notification opens that post, and new comments show up without reopening the app.";
+"whatsnew.limit.title" = "Trying out: a few moments a day";
+"whatsnew.limit.body" = "Each day you can share 5 moments and keep 10 just for yourself. We'll ask what you think after a week.";
+"whatsnew.liveview.title" = "Live Photos from iPhone";
+"whatsnew.liveview.body" = "Friends' Live Photos taken on iPhone have a LIVE mark. Press and hold to see them move.";

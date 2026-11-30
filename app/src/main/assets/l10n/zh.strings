@@ -352,7 +352,7 @@
 "settings.terms" = "使用条款";
 "settings.privacyPolicy" = "隐私政策";
 "whatsnew.title" = "有什么新变化？";
-"whatsnew.subtitle" = "SEELI 1.3 —— 来自你们的反馈与建议。";
+"whatsnew.subtitle" = "SEELI 1.4 —— 来自你们的反馈与建议。";
 "whatsnew.comments.title" = "像对话一样的评论";
 "whatsnew.comments.body" = "可以多次评论并互相回复。默认仅照片主人可见；经主人审核后可向圈子展示。";
 "whatsnew.audience.title" = "密友与指定接收人";
@@ -404,3 +404,17 @@
 "mute.toggle.hint" = "此人分享新瞬间时不再通知你。在 Let's connect 中仍可看到。";
 "error.daily_limit" = "今天的发布次数已用完。照片将在明天发布。";
 "error.live_too_large" = "实况照片的视频太大。";
+
+/* What's new 1.4 */
+"whatsnew.future.title" = "写给未来的自己";
+"whatsnew.future.body" = "点击感想下方的“…”，给自己写一句话。照片回来时你会读到，只有你能看到。";
+"whatsnew.tags.title" = "清楚谁能看到";
+"whatsnew.tags.body" = "每个瞬间都会标明分享给了圈子、密友还是选定的人。";
+"whatsnew.mute.title" = "按好友关闭通知";
+"whatsnew.mute.body" = "在好友页面可以关闭此人新瞬间的通知。";
+"whatsnew.notify.title" = "通知直达对应位置";
+"whatsnew.notify.body" = "点击评论通知会直接打开该帖子，新评论无需重开应用即可显示。";
+"whatsnew.limit.title" = "试行：每天几个瞬间";
+"whatsnew.limit.body" = "每天可以分享 5 个瞬间，私密记录 10 个。一周后我们会问问你的想法。";
+"whatsnew.liveview.title" = "来自 iPhone 的实况照片";
+"whatsnew.liveview.body" = "朋友用 iPhone 拍的实况照片带有 LIVE 标记。长按即可看到动态。";
