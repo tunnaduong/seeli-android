@@ -48,6 +48,10 @@ import com.tunnaduong.seeli.core.AppStore
 import com.tunnaduong.seeli.core.L10n
 import com.tunnaduong.seeli.core.t
 import androidx.compose.ui.text.withLink
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.ColorFilter
+import com.tunnaduong.seeli.R
 
 enum class Leading { HOME, BACK, NONE }
 
@@ -93,7 +97,12 @@ fun SeeliScreen(
 
 @Composable
 fun EyeLogo(size: Dp = 36.dp, closed: Boolean = false, color: Color = Seeli.Ink) {
-    Icon(if (closed) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, null, tint = color, modifier = Modifier.size(size))
+    // SEELI mark (drawable-nodpi/seeli_mark.png), tinted like the iOS template image.
+    Image(
+        painter = painterResource(R.drawable.seeli_mark), contentDescription = null,
+        colorFilter = ColorFilter.tint(color.copy(alpha = if (closed) 0.4f else 1f)),
+        modifier = Modifier.height(size),
+    )
 }
 
 @Composable
