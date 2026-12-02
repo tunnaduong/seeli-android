@@ -261,8 +261,11 @@ private fun MemoryCard(moment: Moment, onOpen: () -> Unit, onComments: () -> Uni
                 moment.isPending == true -> Triple(Icons.Outlined.CloudUpload, t("memories.uploading"), Seeli.Muted)
                 else -> Triple(Icons.Outlined.Bedtime, t("memories.sleeping"), Seeli.Muted)
             }
-            Icon(icon, null, tint = color, modifier = Modifier.size(13.dp))
-            Text(" $label", style = ts(11, color = color), maxLines = 1)
+            // "Reunited" opens the memory once it has come back.
+            Row(Modifier.tap(enabled = moment.isRevealed, onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, tint = color, modifier = Modifier.size(13.dp))
+                Text(" $label", style = ts(11, color = color), maxLines = 1)
+            }
             Box(Modifier.size(width = 36.dp, height = 30.dp).tap(onClick = onDelete), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.DeleteOutline, t("common.delete"), tint = Seeli.Muted, modifier = Modifier.size(17.dp))
             }
@@ -280,7 +283,7 @@ fun ReunionScreen(momentID: String) {
     var saved by remember { mutableStateOf(moment?.reflection != null) }
     var image by remember { mutableStateOf<ImageBitmap?>(null) }
     var liveUrl by remember { mutableStateOf<String?>(null) }
-    var playingLive by remember { mutableStateOf(false) }
+    var fullscreen by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var slow by remember { mutableStateOf(false) }
     /** A saved reflection is shown as text; tap Edit to change it. */
@@ -320,22 +323,21 @@ fun ReunionScreen(momentID: String) {
                 when {
                     img != null -> Image(img, null, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize().scale(scale).alpha(alpha).blur(blur.dp)
-                            .pointerInput(liveUrl, revealed) {
-                                // Press and hold to play the Live Photo.
-                                if (liveUrl != null && revealed) detectTapGestures(onPress = {
-                                    playingLive = true
-                                    tryAwaitRelease()
-                                    playingLive = false
-                                })
-                            })
+                            .tap(enabled = revealed) { fullscreen = true })
                     loading -> CircularProgressIndicator(color = Seeli.Green)
                     else -> EyeLogo(30.dp, closed = true, color = Seeli.Muted)
                 }
                 val live = liveUrl
                 if (live != null && revealed) {
-                    if (playingLive) com.tunnaduong.seeli.ui.LiveVideo(live, Modifier.fillMaxSize())
-                    else com.tunnaduong.seeli.ui.LiveBadge(Modifier.align(Alignment.TopStart).padding(10.dp))
+                    com.tunnaduong.seeli.ui.LiveBadge(Modifier.align(Alignment.TopStart).padding(10.dp))
                 }
+            }
+
+            // Tap the photo to view it full screen (a Live Photo plays on open).
+            val shown = image
+            if (fullscreen && shown != null) {
+                FullscreenPhotoDialog(shown, liveUrl?.takeIf { revealed }, title = null, subtitle = null,
+                    secure = false, onClose = { fullscreen = false })
             }
 
             Row(Modifier.padding(top = 14.dp).alpha(detailsAlpha).fillMaxWidth().seeliCard(Seeli.Card, border = false).padding(18.dp),

@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -32,12 +31,13 @@ import com.tunnaduong.seeli.core.t
 
 /** Plays a Live Photo's short video (taken on an iPhone) once, filling its box. */
 @Composable
-fun LiveVideo(source: String, modifier: Modifier = Modifier) {
+fun LiveVideo(source: String, modifier: Modifier = Modifier, onFinished: (() -> Unit)? = null) {
     AndroidView(
         factory = { ctx ->
             VideoView(ctx).apply {
                 setVideoURI(Uri.parse(source))
                 setOnPreparedListener { it.isLooping = false; start() }
+                setOnCompletionListener { onFinished?.invoke() }
                 setOnErrorListener { _, _, _ -> true } // a codec the phone lacks: just keep the still
             }
         },
@@ -58,22 +58,19 @@ fun LiveBadge(modifier: Modifier = Modifier) {
     }
 }
 
-/** Full-screen viewer: hold the LIVE button to play the video over the photo. */
+/**
+ * Full-screen Live Photo: the video plays by itself once it opens, then settles back on
+ * the still (like Photos). Tap LIVE to play it again.
+ */
 @Composable
-fun LiveHoldButton(source: String) {
-    var playing by remember { mutableStateOf(false) }
+fun LiveReplayButton(source: String) {
+    var playing by remember(source) { mutableStateOf(true) }
     Box(Modifier.fillMaxSize()) {
-        if (playing) LiveVideo(source, Modifier.fillMaxSize())
+        if (playing) LiveVideo(source, Modifier.fillMaxSize(), onFinished = { playing = false })
         Row(
             Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp).clip(CircleShape)
-                .background(Color.Black.copy(alpha = if (playing) 0.2f else 0.45f))
-                .pointerInput(source) {
-                    detectTapGestures(onPress = {
-                        playing = true
-                        tryAwaitRelease()
-                        playing = false
-                    })
-                }
+                .background(Color.Black.copy(alpha = if (playing) 0.2f else 0.35f))
+                .tap(onClick = { playing = true })
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {

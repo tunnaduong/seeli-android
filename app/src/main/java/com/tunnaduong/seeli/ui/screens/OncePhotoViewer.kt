@@ -76,94 +76,20 @@ fun SecureScreen() {
 }
 
 /**
- * Full-screen look at a friend's photo: pinch to zoom, drag to pan, double-tap to toggle.
- * Lives only as long as the in-memory image, so leaving the app closes it.
+ * Full-screen look at a friend's photo: pinch to zoom, drag to pan, double-tap to toggle,
+ * swipe down to close. Lives only as long as the in-memory image, so leaving the app closes it.
  */
 @Composable
 fun OncePhotoViewer(post: FriendPost, onClose: () -> Unit) {
     val image = AppStore.onceImages[post.id]
     LaunchedEffect(image == null) { if (image == null) onClose() }
     if (image == null) return
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
-        securePolicy = SecureFlagPolicy.SecureOn)) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            ZoomableImage(image.asImageBitmap())
-            AppStore.onceLive[post.id]?.let { com.tunnaduong.seeli.ui.LiveHoldButton(it.toURI().toString()) }
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(post.author.name, style = ts(15, FontWeight.SemiBold, Color.White))
-                    Text(t("connect.once.protected"), style = ts(11, color = Color.White.copy(alpha = 0.75f)))
-                }
-                Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.15f)).tap(onClick = onClose),
-                    contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Close, t("common.close"), tint = Color.White, modifier = Modifier.size(20.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ZoomableImage(bitmap: androidx.compose.ui.graphics.ImageBitmap) {
-    val scope = rememberCoroutineScope()
-    val scale = remember { Animatable(1f) }
-    val offsetX = remember { Animatable(0f) }
-    val offsetY = remember { Animatable(0f) }
-    var size by remember { mutableStateOf(IntSize.Zero) }
-
-    fun clamp() = scope.launch {
-        val s = scale.value
-        val maxX = size.width * (s - 1) / 2
-        val maxY = size.height * (s - 1) / 2
-        launch { offsetX.animateTo(offsetX.value.coerceIn(-maxX, maxX)) }
-        launch { offsetY.animateTo(offsetY.value.coerceIn(-maxY, maxY)) }
-    }
-
-    Image(
-        bitmap, null, contentScale = ContentScale.Fit,
-        modifier = Modifier.fillMaxSize()
-            .onSizeChanged { size = it }
-            .pointerInput(Unit) {
-                detectTapGestures(onDoubleTap = { tapAt ->
-                    scope.launch {
-                        if (scale.value > 1f) {
-                            launch { scale.animateTo(1f) }; launch { offsetX.animateTo(0f) }; launch { offsetY.animateTo(0f) }
-                        } else {
-                            val target = 2.5f
-                            // Zoom toward the tapped point.
-                            val cx = (size.width / 2f - tapAt.x) * (target - 1)
-                            val cy = (size.height / 2f - tapAt.y) * (target - 1)
-                            launch { scale.animateTo(target) }; launch { offsetX.animateTo(cx) }; launch { offsetY.animateTo(cy) }
-                        }
-                    }
-                })
-            }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    do {
-                        val event = awaitPointerEvent()
-                        val zoom = event.calculateZoom()
-                        val pan = event.calculatePan()
-                        val multi = event.changes.size > 1
-                        if (multi || scale.value > 1f) {
-                            scope.launch {
-                                scale.snapTo((scale.value * zoom).coerceIn(1f, 5f))
-                                offsetX.snapTo(offsetX.value + pan.x)
-                                offsetY.snapTo(offsetY.value + pan.y)
-                            }
-                            event.changes.forEach { if (it.positionChanged()) it.consume() }
-                        }
-                    } while (event.changes.any { it.pressed })
-                    if (scale.value <= 1f) scope.launch {
-                        launch { scale.animateTo(1f) }; launch { offsetX.animateTo(0f) }; launch { offsetY.animateTo(0f) }
-                    } else clamp()
-                }
-            }
-            .graphicsLayer {
-                scaleX = scale.value; scaleY = scale.value
-                translationX = offsetX.value; translationY = offsetY.value
-            },
+    FullscreenPhotoDialog(
+        bitmap = image.asImageBitmap(),
+        live = AppStore.onceLive[post.id]?.toURI()?.toString(),
+        title = post.author.name,
+        subtitle = t("connect.once.protected"),
+        secure = true,
+        onClose = onClose,
     )
 }
