@@ -452,3 +452,9 @@
 "lock.disclosure.title" = "SEELIにアプリのロックを許可";
 "lock.disclosure.body" = "SEELIはAndroidのユーザー補助サービスを、どのアプリが開かれたかを知るためだけに使い、選んだアプリをロック画面で覆います。画面の内容を読んだり、入力を記録したり、この情報を外部に送信したりすることはありません。\n\n次の画面でSEELIを選んでオンにしてください。";
 "lock.disclosure.agree" = "同意して設定を開く";
+
+/* Post: 60-second writing timer */
+"post.keep" = "残す";
+"post.timer.intro" = "今、感じたことを残してください。60秒以内";
+"post.timer.expiry" = "時間切れになった場合、入力した文章は自分だけのMemoryとして保存されます。";
+"post.timer.saved" = "残しました。";

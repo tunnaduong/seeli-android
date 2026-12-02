@@ -104,6 +104,8 @@ object AppStore {
     /** True right after sign-up, so the "account created" screen shows before entering. */
     var welcomePending by mutableStateOf(false)
     var lastError by mutableStateOf<String?>(null)
+    /** A short, gentle message shown over the screen (cleared by the app after a moment). */
+    var notice by mutableStateOf<String?>(null)
     /** Asked by the store, answered by the activity (runtime permission dialogs live there). */
     var permissionRequest by mutableStateOf<String?>(null)
 

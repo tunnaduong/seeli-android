@@ -26,6 +26,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,6 +110,12 @@ fun PostScreen() {
     var note by remember { mutableStateOf(AppStore.draft.note) }
     var futureNote by remember { mutableStateOf(AppStore.draft.futureNote) }
     var showMore by remember { mutableStateOf(AppStore.draft.futureNote.isNotEmpty()) }
+    // 60 seconds to write what I felt after taking the photo.
+    val writingSeconds = 60
+    val deadline = remember { System.currentTimeMillis() + writingSeconds * 1000L }
+    var secondsLeft by remember { mutableStateOf(writingSeconds) }
+    // Set once I choose Keep (or the time has run out), so the timer never acts again.
+    var chosen by remember { mutableStateOf(false) }
     var recordPlace by remember { mutableStateOf(AppStore.draft.recordPlace) }
     var placeName by remember { mutableStateOf(AppStore.draft.placeName) }
     var locating by remember { mutableStateOf(false) }
@@ -132,8 +140,50 @@ fun PostScreen() {
         else -> t("post.place.private")
     }
 
+    /** Time is up without Keep: nothing goes public. The text is kept as my own memory. */
+    fun timeUp() {
+        chosen = true
+        AppStore.draft.note = note
+        AppStore.draft.futureNote = futureNote
+        AppStore.draft.recordPlace = recordPlace
+        AppStore.draft.placeName = placeName
+        AppStore.draft.audience = Audience.ONLY_ME
+        AppStore.draft.recipients = emptyList()
+        AppStore.commitDraft()
+        AppStore.notice = t("post.timer.saved")
+        AppStore.path.clear()
+    }
+    LaunchedEffect(Unit) {
+        while (!chosen) {
+            secondsLeft = maxOf(0, ((deadline - System.currentTimeMillis() + 999) / 1000).toInt())
+            if (secondsLeft == 0) { timeUp(); break }
+            kotlinx.coroutines.delay(250)
+        }
+    }
+
     SeeliScreen("POST", t("post.subtitle"), Leading.BACK) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
+            // What to do and how long I have.
+            Row(Modifier.padding(top = 8.dp, bottom = 16.dp).fillMaxWidth().seeliCard(radius = 18.dp).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(t("post.timer.intro"), style = ts(14, FontWeight.Medium, Seeli.Ink))
+                    Text(t("post.timer.expiry"), style = ts(11, color = Seeli.Muted))
+                }
+                androidx.compose.animation.AnimatedContent(
+                    targetState = secondsLeft,
+                    transitionSpec = {
+                        (androidx.compose.animation.slideInVertically { -it } + androidx.compose.animation.fadeIn()) togetherWith
+                            (androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut())
+                    },
+                    label = "timer",
+                ) { s ->
+                    Text("$s", style = ts(26, FontWeight.SemiBold, if (s <= 10) Color(0xFFA07A2C) else Seeli.Green)
+                        .copy(fontFeatureSettings = "tnum"),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.widthIn(min = 44.dp))
+                }
+            }
             Column(
                 Modifier.fillMaxWidth().seeliCard(Seeli.Card, 24.dp, false).padding(vertical = 24.dp, horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -184,6 +234,7 @@ fun PostScreen() {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton(onClick = {
+                chosen = true
                 AppStore.draft.note = note
                 AppStore.draft.futureNote = futureNote
                 AppStore.draft.recordPlace = recordPlace
@@ -191,7 +242,7 @@ fun PostScreen() {
                 AppStore.push(Route.AudienceRoute)
             }) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                    Text(t("post.next"), modifier = Modifier.align(Alignment.Center))
+                    Text(t("post.keep"), modifier = Modifier.align(Alignment.Center))
                     Icon(Icons.Outlined.ChevronRight, null, modifier = Modifier.align(Alignment.CenterEnd).size(18.dp))
                 }
             }

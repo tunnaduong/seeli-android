@@ -452,3 +452,9 @@
 "lock.disclosure.title" = "Cho phép SEELI khóa ứng dụng";
 "lock.disclosure.body" = "SEELI dùng dịch vụ Hỗ trợ tiếp cận (Accessibility) của Android chỉ để biết ứng dụng nào vừa được mở, rồi che các ứng dụng bạn đã chọn bằng màn hình khóa. SEELI không đọc nội dung trên màn hình, không ghi lại thao tác gõ phím và không gửi thông tin này đi đâu cả.\n\nỞ màn hình tiếp theo, chọn SEELI và bật lên.";
 "lock.disclosure.agree" = "Đồng ý và mở cài đặt";
+
+/* Post: 60-second writing timer */
+"post.keep" = "Giữ lại";
+"post.timer.intro" = "Hãy ghi lại điều bạn vừa cảm nhận, trong vòng 60 giây.";
+"post.timer.expiry" = "Hết giờ, nội dung bạn đã viết sẽ được lưu vào MY MEMORIES, chỉ mình bạn xem được.";
+"post.timer.saved" = "Đã lưu lại.";

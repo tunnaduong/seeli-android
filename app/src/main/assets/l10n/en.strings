@@ -450,3 +450,9 @@
 "lock.disclosure.title" = "Let SEELI lock apps";
 "lock.disclosure.body" = "SEELI uses Android's Accessibility service only to know which app was just opened, then covers the apps you picked with a lock screen. SEELI does not read what's on your screen, does not record what you type, and sends none of this anywhere.\n\nOn the next screen, choose SEELI and turn it on.";
 "lock.disclosure.agree" = "Agree and open settings";
+
+/* Post: 60-second writing timer */
+"post.keep" = "Keep";
+"post.timer.intro" = "Write down what you just felt, within 60 seconds.";
+"post.timer.expiry" = "When time runs out, what you wrote is saved to MY MEMORIES, visible only to you.";
+"post.timer.saved" = "Saved.";

@@ -1,5 +1,10 @@
 package com.tunnaduong.seeli
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import android.Manifest
 import android.app.Application
 import android.content.Intent
@@ -128,9 +133,36 @@ private fun Root() {
             Crossfade(AppStore.isLoggedIn && !AppStore.welcomePending, animationSpec = tween(350), label = "root") { inside ->
                 if (inside) MainFlow() else AuthFlow()
             }
+            NoticeBanner()
         }
     }
     PermissionPrompt()
+}
+
+/** A short, gentle message at the bottom (e.g. "Saved." when the writing timer runs out). */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.NoticeBanner() {
+    val notice = AppStore.notice
+    LaunchedEffect(notice) {
+        if (notice != null) {
+            kotlinx.coroutines.delay(2500)
+            AppStore.notice = null
+        }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        notice != null,
+        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 40.dp),
+        enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut(),
+    ) {
+        androidx.compose.material3.Text(
+            notice ?: "",
+            style = com.tunnaduong.seeli.ui.ts(14, androidx.compose.ui.text.font.FontWeight.Medium, Seeli.Ink),
+            modifier = Modifier.shadow(8.dp, androidx.compose.foundation.shape.CircleShape)
+                .clip(androidx.compose.foundation.shape.CircleShape).background(Seeli.Card)
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+        )
+    }
 }
 
 /** Runtime permission requests the store asks for (notifications). */

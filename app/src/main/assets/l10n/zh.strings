@@ -450,3 +450,9 @@
 "lock.disclosure.title" = "允许 SEELI 锁定应用";
 "lock.disclosure.body" = "SEELI 仅使用 Android 无障碍服务来得知刚打开的是哪个应用，然后用锁定画面遮住你选择的应用。SEELI 不会读取屏幕内容，不会记录你的输入，也不会把这些信息发送到任何地方。\n\n在下一个页面中选择 SEELI 并开启。";
 "lock.disclosure.agree" = "同意并打开设置";
+
+/* Post: 60-second writing timer */
+"post.keep" = "保留";
+"post.timer.intro" = "请在60秒内记录你此刻的感受。";
+"post.timer.expiry" = "时间到了，你写下的内容会保存为仅自己可见的 MY MEMORIES。";
+"post.timer.saved" = "已保存。";
