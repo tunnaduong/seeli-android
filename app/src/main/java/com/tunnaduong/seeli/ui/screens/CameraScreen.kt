@@ -111,7 +111,7 @@ fun CameraScreen() {
     val flashAlpha by animateFloatAsState(if (flash) 1f else 0f, tween(if (flash) 80 else 350), label = "flash")
 
     fun finish(data: ByteArray?) {
-        AppStore.startDraft(data ?: PlaceholderPhoto.make())
+        AppStore.startDraft(data ?: PlaceholderPhoto.make(), fromCamera = data != null)
         released = true
         scope.launch {
             delay(1200)

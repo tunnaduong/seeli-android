@@ -385,9 +385,9 @@ object AppStore {
             return (pending + moments).sortedByDescending { it.createdAt }
         }
 
-    fun startDraft(imageData: ByteArray?) {
+    fun startDraft(imageData: ByteArray?, fromCamera: Boolean = false) {
         val audience = if (defaultAudience == Audience.CLOSE_FRIENDS && friends.none { it.isClose }) Audience.CIRCLE else defaultAudience
-        draft = Draft(imageData = imageData, capturedAt = Instant.now(), audience = audience)
+        draft = Draft(imageData = imageData, capturedAt = Instant.now(), audience = audience, fromCamera = fromCamera)
     }
 
     /** Save to the outbox first (so nothing is lost offline), then upload. */
@@ -404,9 +404,15 @@ object AppStore {
             futureNote = draft.futureNote.trim().ifEmpty { null },
         )
         runCatching { File(outboxDir, "${p.id}.jpg").writeBytes(PhotoPrep.jpeg(data)) }
+        val unlocks = draft.fromCamera && java.time.Duration.between(draft.capturedAt, Instant.now()).toMinutes() < 30
         outbox = outbox + p
         draft = Draft()
         save()
+        // App lock: a new photo opens the locked apps for a while.
+        if (unlocks) AppLock.unlockForNewPhoto()?.let { until ->
+            val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, L10n.language.locale).format(java.util.Date(until))
+            android.widget.Toast.makeText(ctx, tf("lock.unlocked", time), android.widget.Toast.LENGTH_LONG).show()
+        }
         scope.launch { flushOutbox() }
         if (notificationsEnabled && !NotificationService.hasPermission(ctx)) permissionRequest = "notifications"
     }

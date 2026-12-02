@@ -383,6 +383,13 @@ fun SettingsScreen() {
                 ToggleRow(t("settings.notifications.friends"), AppStore.friendPushEnabled, Modifier.padding(top = 6.dp)) { AppStore.setFriendPush(it) }
                 Text(t("settings.notifications.friends.hint"), style = ts(11, color = Seeli.Muted))
             }
+            Group(t("lock.title")) {
+                Row(Modifier.fillMaxWidth().tap { AppStore.push(Route.AppLockRoute) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t("lock.settings.row"), style = ts(15, color = Seeli.Ink), modifier = Modifier.weight(1f))
+                    Text(if (com.tunnaduong.seeli.core.AppLock.enabled) t("lock.on") else t("lock.off"), style = ts(13, color = Seeli.Muted))
+                }
+                Text(t("lock.settings.hint"), style = ts(11, color = Seeli.Muted))
+            }
             if (AppStore.serverAllowsDemo) {
                 Group(t("settings.demo")) {
                     ToggleRow(t("settings.demo.toggle"), AppStore.demoMode) { AppStore.demoMode = it; AppStore.save() }
@@ -457,7 +464,7 @@ fun SettingsScreen() {
 }
 
 @Composable
-private fun ToggleRow(label: String, value: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(label: String, value: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = ts(15, color = Seeli.Ink), modifier = Modifier.weight(1f))
         Switch(value, onChange, colors = seeliSwitchColors())
@@ -465,7 +472,7 @@ private fun ToggleRow(label: String, value: Boolean, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = ts(12, FontWeight.SemiBold, Seeli.Muted))
         Column(Modifier.fillMaxWidth().seeliCard().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)

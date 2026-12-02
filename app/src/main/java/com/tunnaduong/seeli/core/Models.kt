@@ -222,6 +222,8 @@ data class Draft(
     var recipients: List<String> = emptyList(),
     /** Shown only to me, when this photo comes back. */
     var futureNote: String = "",
+    /** Taken just now by the camera (not the placeholder used when there is no camera). */
+    var fromCamera: Boolean = false,
 )
 
 /** A photo waiting to be uploaded (kept on disk until the server has it). */
@@ -249,6 +251,7 @@ sealed interface Route {
     data class FriendProfile(val id: String) : Route
     data object Privacy : Route
     data object Settings : Route
+    data object AppLockRoute : Route
     data object Verified : Route
     data object Requests : Route
     data object Scan : Route

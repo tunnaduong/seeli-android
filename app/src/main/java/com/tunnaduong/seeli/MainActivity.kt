@@ -71,6 +71,7 @@ class SeeliApplication : Application() {
         L10n.init(this)
         ApiClient.init(this)
         AppStore.init(this)
+        com.tunnaduong.seeli.core.AppLock.init(this)
         NotificationService.createChannels(this)
     }
 }
@@ -176,6 +177,7 @@ private fun MainFlow() {
             is Route.FriendProfile -> FriendProfileScreen(route.id)
             Route.Privacy -> PrivacyScreen()
             Route.Settings -> SettingsScreen()
+            Route.AppLockRoute -> com.tunnaduong.seeli.ui.screens.AppLockScreen()
             Route.Verified -> VerifiedScreen()
             Route.Requests -> FriendRequestsScreen()
             Route.Scan -> QRScanScreen()
